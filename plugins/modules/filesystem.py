@@ -432,8 +432,8 @@ def build_update_args(params, existing_ds, module):
         current_val = prop_rawvalue(existing_ds, prop)
 
         # --- SPECIAL CASE: recordsize (FILESYSTEM) ---
-        # TrueNAS may report recordsize as "1M" while user supplies "1048576" (or vice versa).
-        # Normalize both to bytes so we don't detect phantom diffs.
+        # TrueNAS recordsize property is returned as {parsed:int, rawvalue:str, value:str}
+        # rawvalue may be numeric ("262144"), which parse_volsize can't handle; compare using parsed bytes to keep idempotency.
         if prop == "recordsize" and ds_type == "FILESYSTEM":
             # TrueNAS gives: recordsize: { parsed: <int bytes>, rawvalue: "<bytes>", value: "256K" }
             rs_obj = existing_ds.get("recordsize") or {}
